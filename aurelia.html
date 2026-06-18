@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="Aurelia — An ultra-luxury executive financial planning application built to model debt, refinance scenarios, and tenure configurations."/>
+<meta property="og:title" content="Aurelia | Smart EMI & Loan Calculator"/>
+<meta property="og:description" content="Executive-grade financial planning. Plan every loan with confidence."/>
+<title>Aurelia | Smart EMI & Loan Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F5F0E8;
+  --cream-dark:#EDE7D9;
+  --cream-border:#DDD5C3;
+  --gold:#B89A5A;
+  --gold-light:#C8AD6A;
+  --gold-faint:#F0E8D0;
+  --ink:#1A1714;
+  --ink-mid:#3D3530;
+  --ink-muted:#7A6E62;
+  --ink-faint:#A89E92;
+  --white:#FFFFFF;
+  --card-bg:rgba(255,255,255,0.72);
+  --card-border:rgba(184,154,90,0.18);
+  --shadow:0 2px 24px rgba(26,23,20,0.07);
+  --shadow-lg:0 8px 48px rgba(26,23,20,0.11);
+  --ff-serif:'Cormorant Garamond',Georgia,serif;
+  --ff-sans:'Inter',system-ui,sans-serif;
+  --radius:16px;
+  --radius-sm:10px;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--ff-sans);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+/* ── BG PATTERN ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 80% 20%,rgba(184,154,90,0.08) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 60% at 10% 80%,rgba(184,154,90,0.06) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+/* Subtle leaf watermark */
+body::after{
+  content:'';
+  position:fixed;
+  right:-120px;top:50%;transform:translateY(-50%);
+  width:320px;height:600px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 400'%3E%3Cpath d='M100 10 Q160 100 140 200 Q120 300 100 390 Q80 300 60 200 Q40 100 100 10Z' fill='none' stroke='rgba(184,154,90,0.12)' stroke-width='1.5'/%3E%3Cpath d='M100 50 Q150 120 135 200 Q120 280 100 350 Q80 280 65 200 Q50 120 100 50Z' fill='none' stroke='rgba(184,154,90,0.08)' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;
+  pointer-events:none;z-index:0;opacity:0.6;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:64px;
+  background:rgba(245,240,232,0.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--cream-border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--ff-serif);font-size:1.25rem;font-weight:500;
+  letter-spacing:0.08em;color:var(--ink);text-decoration:none;
+}
+.nav-logo-icon{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--ink));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:var(--ff-serif);font-size:0.85rem;font-weight:600;
+}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{
+  font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--ink-muted);text-decoration:none;font-weight:500;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--gold);}
+
+/* ── SECTIONS WRAPPER ── */
+main{position:relative;z-index:1;padding-top:64px;}
+section{position:relative;}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:80px 24px;
+}
+.hero-card{
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  backdrop-filter:blur(20px);
+  padding:80px 64px;
+  max-width:600px;width:100%;
+  text-align:center;
+  box-shadow:var(--shadow-lg);
+}
+.eyebrow{
+  font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);font-weight:500;font-family:var(--ff-sans);
+  margin-bottom:20px;display:block;
+}
+.hero-card h1{
+  font-family:var(--ff-serif);font-size:3.2rem;font-weight:500;
+  line-height:1.15;color:var(--ink);margin-bottom:4px;
+}
+.hero-card h1 span{color:var(--gold);}
+.hero-desc{
+  color:var(--ink-muted);font-size:0.9rem;margin:20px auto 36px;
+  max-width:380px;line-height:1.7;
+}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--ink);color:#fff;
+  border:none;padding:14px 28px;border-radius:50px;
+  font-size:0.82rem;font-weight:500;cursor:pointer;
+  transition:background 0.2s,transform 0.15s;
+  font-family:var(--ff-sans);letter-spacing:0.03em;
+}
+.btn-primary:hover{background:var(--ink-mid);transform:translateY(-1px);}
+.btn-outline{
+  background:transparent;color:var(--ink);
+  border:1.5px solid var(--cream-border);padding:13px 26px;border-radius:50px;
+  font-size:0.82rem;font-weight:500;cursor:pointer;
+  transition:border-color 0.2s,transform 0.15s;
+  font-family:var(--ff-sans);
+}
+.btn-outline:hover{border-color:var(--gold);transform:translateY(-1px);}
+
+/* ── STATS BAR ── */
+#stats{padding:60px 80px;}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  max-width:800px;margin:0 auto;
+}
+.stat-card{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);padding:28px 24px;text-align:center;
+  box-shadow:var(--shadow);
+}
+.stat-val{
+  font-family:var(--ff-serif);font-size:2.4rem;font-weight:500;
+  color:var(--gold);line-height:1;margin-bottom:8px;
+}
+.stat-lbl{font-size:0.72rem;color:var(--ink-muted);letter-spacing:0.08em;text-transform:uppercase;}
+
+/* ── SECTION HEADER ── */
+.sec-header{text-align:center;margin-bottom:40px;}
+.sec-header h2{
+  font-family:var(--ff-serif);font-size:2.6rem;font-weight:400;
+  color:var(--ink);line-height:1.2;margin-bottom:12px;
+}
+.sec-header p{color:var(--ink-muted);font-size:0.88rem;max-width:480px;margin:0 auto;line-height:1.7;}
+
+/* ── CALCULATOR CONSOLE ── */
+#console{padding:80px 80px;}
+.console-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  max-width:860px;margin:0 auto;
+}
+.calc-inputs{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);
+}
+.input-group{margin-bottom:28px;}
+.input-label{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:10px;
+}
+.input-label span:first-child{
+  font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink-muted);font-weight:500;
+}
+.input-label .val{font-size:0.82rem;color:var(--ink);font-weight:600;}
+.num-input-wrap{
+  display:flex;align-items:center;
+  background:var(--cream);border:1px solid var(--cream-border);
+  border-radius:8px;overflow:hidden;margin-bottom:12px;
+}
+.num-input-wrap .prefix{
+  padding:10px 12px;color:var(--gold);font-size:0.82rem;font-weight:500;
+  border-right:1px solid var(--cream-border);background:var(--cream-dark);
+}
+.num-input-wrap input[type=number]{
+  flex:1;border:none;background:transparent;padding:10px 12px;
+  font-size:0.85rem;color:var(--ink);font-family:var(--ff-sans);
+  outline:none;
+}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.suffix{
+  padding:10px 12px;color:var(--ink-muted);font-size:0.82rem;
+  border-left:1px solid var(--cream-border);background:var(--cream-dark);
+}
+/* Range slider */
+input[type=range]{
+  width:100%;height:4px;
+  -webkit-appearance:none;appearance:none;
+  background:linear-gradient(to right,var(--gold) var(--pct,50%),var(--cream-border) var(--pct,50%));
+  border-radius:2px;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--ink);
+  border:2px solid var(--cream);
+  box-shadow:0 1px 4px rgba(0,0,0,0.2);
+  cursor:pointer;
+}
+
+/* Results stack */
+.results-stack{display:flex;flex-direction:column;gap:16px;}
+.result-card{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);padding:24px 28px;box-shadow:var(--shadow);
+}
+.result-card.featured{border-left:3px solid var(--gold);}
+.result-lbl{
+  font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--ink-muted);margin-bottom:10px;font-weight:500;
+}
+.result-val{
+  font-family:var(--ff-serif);font-size:2rem;font-weight:500;
+  color:var(--ink);line-height:1;margin-bottom:6px;
+}
+.result-sub{font-size:0.75rem;color:var(--ink-faint);}
+
+/* ── DONUT / BREAKDOWN ── */
+#breakdown{padding:80px 80px;background:rgba(255,255,255,0.3);}
+.donut-wrap{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:40px;max-width:680px;margin:0 auto;
+  display:flex;align-items:center;gap:48px;box-shadow:var(--shadow);
+}
+.donut-container{position:relative;flex-shrink:0;}
+.donut-container svg{width:180px;height:180px;}
+.donut-label{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.donut-label .pct{
+  font-family:var(--ff-serif);font-size:2rem;font-weight:500;color:var(--ink);
+}
+.donut-label .sub{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);}
+.donut-legend{flex:1;}
+.legend-item{
+  background:var(--cream);border:1px solid var(--cream-border);
+  border-radius:8px;padding:16px 20px;margin-bottom:12px;
+}
+.legend-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;
+  vertical-align:middle;
+}
+.legend-name{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:4px;}
+.legend-amount{font-family:var(--ff-serif);font-size:1.1rem;font-weight:500;color:var(--ink);}
+
+/* ── SAVINGS / ADVISORY ── */
+#savings{padding:80px 80px;}
+.advisory-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  max-width:860px;margin:0 auto;
+}
+.advisory-card{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);
+}
+.advisory-card.active{border:2px solid var(--gold);}
+.advisory-tag{
+  font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;
+}
+.advisory-card h3{
+  font-family:var(--ff-serif);font-size:1.5rem;font-weight:400;
+  color:var(--ink);margin-bottom:12px;
+}
+.advisory-desc{font-size:0.82rem;color:var(--ink-muted);line-height:1.65;margin-bottom:24px;}
+.advisory-stats{border-top:1px solid var(--cream-border);padding-top:20px;}
+.adv-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;}
+.adv-row:not(:last-child){border-bottom:1px solid var(--cream-border);}
+.adv-key{font-size:0.75rem;color:var(--ink-muted);}
+.adv-val{font-size:0.88rem;font-weight:600;color:var(--ink);}
+.adv-val.gold{color:var(--gold);}
+.adv-val.accent{color:#2A7A4B;}
+
+/* ── COMPARISON ── */
+#comparison{padding:80px 80px;background:rgba(255,255,255,0.3);}
+.compare-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;
+  max-width:860px;margin:0 auto;
+}
+.compare-card{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);
+}
+.compare-card.featured{border:2px solid var(--gold);}
+.compare-badge{
+  display:inline-block;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:20px;margin-bottom:12px;font-weight:600;
+}
+.badge-baseline{background:var(--cream-dark);color:var(--ink-muted);}
+.badge-refin{background:var(--gold-faint);color:var(--gold);}
+.badge-accel{background:#E8F4ED;color:#2A7A4B;}
+.compare-card h3{
+  font-family:var(--ff-serif);font-size:1.35rem;font-weight:400;
+  color:var(--ink);margin-bottom:20px;
+}
+.compare-row{margin-bottom:14px;}
+.compare-key{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:3px;}
+.compare-val{font-family:var(--ff-serif);font-size:1.15rem;font-weight:500;color:var(--ink);}
+.compare-val.highlight{color:var(--gold);}
+.compare-save{
+  margin-top:16px;padding-top:16px;border-top:1px solid var(--cream-border);
+  font-size:0.82rem;font-weight:600;
+}
+.save-green{color:#2A7A4B;}
+.save-gold{color:var(--gold);}
+
+/* ── TIMELINE ── */
+#journey{padding:80px 80px;}
+.timeline-card{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:40px;max-width:860px;margin:0 auto;
+  box-shadow:var(--shadow);
+}
+.timeline-track{
+  position:relative;display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:32px;
+  padding:0 8px;
+}
+.timeline-track::before{
+  content:'';position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);
+  height:2px;background:var(--cream-border);z-index:0;
+}
+.timeline-track::after{
+  content:'';position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  height:2px;background:var(--gold);z-index:1;
+  width:var(--progress,16.6%);transition:width 0.3s;
+}
+.t-node{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;
+}
+.t-dot{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--cream-border);border:2px solid var(--cream-border);
+  transition:all 0.2s;
+}
+.t-node.active .t-dot{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px rgba(26,23,20,0.12);}
+.t-node:hover .t-dot{border-color:var(--gold);}
+.t-yr{font-size:0.68rem;color:var(--ink-muted);letter-spacing:0.05em;}
+.t-node.active .t-yr{color:var(--gold);font-weight:600;}
+.timeline-info{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;
+  border:1px solid var(--cream-border);border-radius:var(--radius-sm);overflow:hidden;
+}
+.tinfo-block{padding:20px 24px;}
+.tinfo-block:not(:last-child){border-right:1px solid var(--cream-border);}
+.tinfo-key{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px;}
+.tinfo-val{font-family:var(--ff-serif);font-size:1.4rem;font-weight:500;color:var(--ink);}
+.tinfo-val.gold{color:var(--gold);}
+.tinfo-sub{font-size:0.72rem;color:var(--ink-faint);margin-top:6px;}
+.progress-bar{
+  height:4px;background:var(--cream-border);border-radius:2px;margin-top:16px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(to right,var(--ink),var(--gold));
+  border-radius:2px;transition:width 0.4s;
+}
+
+/* ── AMORTIZATION TABLE ── */
+#amortization{padding:80px 80px;background:rgba(255,255,255,0.3);}
+.table-controls{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;max-width:860px;margin-left:auto;margin-right:auto;
+  flex-wrap:wrap;gap:12px;
+}
+.search-wrap{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid var(--cream-border);border-radius:8px;
+  background:var(--white);padding:8px 16px;
+}
+.search-wrap label{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-muted);}
+.search-wrap input{
+  border:none;outline:none;font-size:0.82rem;
+  font-family:var(--ff-sans);color:var(--ink);background:transparent;width:80px;
+}
+.search-wrap input::placeholder{color:var(--ink-faint);}
+.export-btns{display:flex;gap:10px;}
+.btn-export{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 18px;border-radius:8px;font-size:0.75rem;font-weight:500;
+  cursor:pointer;font-family:var(--ff-sans);transition:all 0.2s;
+}
+.btn-csv{background:var(--white);border:1px solid var(--cream-border);color:var(--ink);}
+.btn-csv:hover{border-color:var(--gold);}
+.btn-pdf{background:var(--gold);border:none;color:#fff;}
+.btn-pdf:hover{background:var(--gold-light);}
+.table-wrap{
+  max-width:860px;margin:0 auto;
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--ink-muted);font-weight:500;padding:16px 20px;
+  border-bottom:1px solid var(--cream-border);text-align:left;
+  background:var(--cream-dark);
+}
+tbody tr{border-bottom:1px solid rgba(221,213,195,0.5);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(184,154,90,0.04);}
+tbody td{padding:14px 20px;font-size:0.82rem;color:var(--ink);}
+tbody td.interest{color:var(--gold);font-weight:500;}
+.table-pagination{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-top:1px solid var(--cream-border);
+  background:var(--cream-dark);
+}
+.pag-btn{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.75rem;color:var(--ink-muted);cursor:pointer;
+  background:none;border:none;font-family:var(--ff-sans);
+  transition:color 0.2s;
+}
+.pag-btn:hover{color:var(--gold);}
+.pag-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.pag-info{font-size:0.75rem;color:var(--ink-muted);}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);color:rgba(255,255,255,0.7);
+  padding:56px 80px;
+  display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;
+}
+.footer-brand{font-family:var(--ff-serif);font-size:1.4rem;color:#fff;font-weight:400;margin-bottom:12px;}
+.footer-desc{font-size:0.82rem;line-height:1.7;max-width:360px;color:rgba(255,255,255,0.55);}
+.footer-meta{margin-top:16px;font-size:0.75rem;color:rgba(255,255,255,0.35);}
+.footer-meta a{color:rgba(255,255,255,0.55);text-decoration:none;}
+.footer-meta a:hover{color:var(--gold);}
+.footer-cta a{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:50px;padding:12px 24px;
+  font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:#fff;text-decoration:none;font-weight:500;
+  transition:border-color 0.2s;
+}
+.footer-cta a:hover{border-color:var(--gold);color:var(--gold);}
+.footer-cta-label{font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:12px;}
+.footer-bottom{
+  grid-column:1/-1;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid rgba(255,255,255,0.08);padding-top:24px;
+  font-size:0.72rem;color:rgba(255,255,255,0.3);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:0 24px;}
+  .nav-links{gap:20px;}
+  .nav-links a{font-size:0.65rem;}
+  #stats,#console,#breakdown,#savings,#comparison,#journey,#amortization{padding:60px 24px;}
+  footer{padding:48px 24px;grid-template-columns:1fr;}
+  .console-grid,.advisory-grid,.compare-grid{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .donut-wrap{flex-direction:column;gap:28px;}
+  .hero-card{padding:48px 28px;}
+  .hero-card h1{font-size:2.4rem;}
+  .timeline-info{grid-template-columns:1fr;}
+  .tinfo-block:not(:last-child){border-right:none;border-bottom:1px solid var(--cream-border);}
+  .footer-bottom{flex-direction:column;gap:8px;text-align:center;}
+}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+  .compare-grid{grid-template-columns:1fr;}
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp 0.6s ease both;}
+.fade-in-2{animation:fadeUp 0.6s 0.15s ease both;}
+.fade-in-3{animation:fadeUp 0.6s 0.3s ease both;}
+
+/* Scroll-reveal */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">
+    <div class="nav-logo-icon">A</div>
+    AURELIA
+  </a>
+  <ul class="nav-links">
+    <li><a href="#console">Console</a></li>
+    <li><a href="#breakdown">Breakdown</a></li>
+    <li><a href="#savings">Savings</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#amortization">Amortization</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-card fade-in">
+    <span class="eyebrow">Wealth Management Portal</span>
+    <h1>Plan Every Loan With<br><span>Confidence.</span></h1>
+    <p class="hero-desc">Welcome to Aurelia, an executive-grade financial suite designed to evaluate long-term credit structures and repayment strategies.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('console').scrollIntoView({behavior:'smooth'})">Open Console</button>
+      <button class="btn-outline" onclick="document.getElementById('amortization').scrollIntoView({behavior:'smooth'})">View Schedule</button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-grid reveal">
+    <div class="stat-card">
+      <div class="stat-val">99.9%</div>
+      <div class="stat-lbl">Precision Audited Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">₹10Cr+</div>
+      <div class="stat-lbl">Credit Value Modelled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">Instant</div>
+      <div class="stat-lbl">Executive-grade Advisory</div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR CONSOLE -->
+<section id="console">
+  <div class="sec-header reveal">
+    <span class="eyebrow">Wealth Planning Console</span>
+    <h2>Set Your Loan Configuration</h2>
+    <p>Adjust details dynamically using range sliders or enter values manually. Aurelia computes details instantly.</p>
+  </div>
+  <div class="console-grid reveal">
+    <!-- Inputs -->
+    <div class="calc-inputs">
+      <div class="input-group">
+        <div class="input-label">
+          <span>Loan Amount</span>
+          <span class="val" id="lbl-amount">₹50,00,000</span>
+        </div>
+        <div class="num-input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="inp-amount" value="5000000" min="100000" max="50000000" step="100000" oninput="onAmountInput()"/>
+        </div>
+        <input type="range" id="rng-amount" min="100000" max="50000000" step="100000" value="5000000" oninput="onAmountRange()"/>
+      </div>
+      <div class="input-group">
+        <div class="input-label">
+          <span>Interest Rate</span>
+          <span class="val" id="lbl-rate">8.5%</span>
+        </div>
+        <div class="num-input-wrap">
+          <input type="number" id="inp-rate" value="8.5" min="1" max="24" step="0.1" oninput="onRateInput()" style="padding-left:12px"/>
+          <span class="suffix">%</span>
+        </div>
+        <input type="range" id="rng-rate" min="1" max="24" step="0.1" value="8.5" oninput="onRateRange()"/>
+      </div>
+      <div class="input-group" style="margin-bottom:0">
+        <div class="input-label">
+          <span>Loan Duration</span>
+          <span class="val" id="lbl-tenure">20 Years</span>
+        </div>
+        <div class="num-input-wrap">
+          <input type="number" id="inp-tenure" value="20" min="1" max="30" step="1" oninput="onTenureInput()" style="padding-left:12px"/>
+          <span class="suffix">Years</span>
+        </div>
+        <input type="range" id="rng-tenure" min="1" max="30" step="1" value="20" oninput="onTenureRange()"/>
+      </div>
+    </div>
+    <!-- Results -->
+    <div class="results-stack">
+      <div class="result-card featured">
+        <div class="result-lbl">Estimated Monthly Payment (EMI)</div>
+        <div class="result-val" id="res-emi">₹43,391</div>
+        <div class="result-sub">Debt service charges computed on reducing balance basis.</div>
+      </div>
+      <div class="result-card">
+        <div class="result-lbl">Total Interest Liability</div>
+        <div class="result-val" id="res-interest">₹54,13,879</div>
+        <div class="result-sub">Total cost of borrowing above the original principal.</div>
+      </div>
+      <div class="result-card">
+        <div class="result-lbl">Cumulative Repayment (Principal + Interest)</div>
+        <div class="result-val" id="res-total">₹1,04,13,879</div>
+        <div class="result-sub">Total liquidity required to discharge this loan term fully.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRINCIPAL vs INTEREST BREAKDOWN -->
+<section id="breakdown">
+  <div class="sec-header reveal">
+    <span class="eyebrow">Composition Visualisation</span>
+    <h2>Principal vs Interest Breakdown</h2>
+    <p>Hover over the slices to inspect detailed ratios of your aggregate payment structure.</p>
+  </div>
+  <div class="donut-wrap reveal">
+    <div class="donut-container">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="70" fill="none" stroke="var(--cream-border)" stroke-width="28"/>
+        <circle id="donut-interest" cx="100" cy="100" r="70" fill="none" stroke="var(--gold)" stroke-width="28"
+          stroke-dasharray="220 220" stroke-dashoffset="0"
+          stroke-linecap="butt" transform="rotate(-90 100 100)"
+          style="transition:stroke-dasharray 0.5s ease"/>
+        <circle id="donut-principal" cx="100" cy="100" r="70" fill="none" stroke="var(--ink)" stroke-width="28"
+          stroke-dasharray="220 220" stroke-dashoffset="-220"
+          stroke-linecap="butt" transform="rotate(-90 100 100)"
+          style="transition:all 0.5s ease"/>
+      </svg>
+      <div class="donut-label">
+        <span class="pct" id="donut-pct">48%</span>
+        <span class="sub">Principal Ratio</span>
+      </div>
+    </div>
+    <div class="donut-legend">
+      <div class="legend-item" style="cursor:pointer" onmouseenter="highlightDonut('principal')" onmouseleave="resetDonut()">
+        <div>
+          <span class="legend-dot" style="background:var(--ink)"></span>
+          <span class="legend-name" style="display:inline">Principal Component</span>
+        </div>
+        <div class="legend-amount" id="leg-principal">₹50,00,000 (48%)</div>
+      </div>
+      <div class="legend-item" style="cursor:pointer" onmouseenter="highlightDonut('interest')" onmouseleave="resetDonut()">
+        <div>
+          <span class="legend-dot" style="background:var(--gold)"></span>
+          <span class="legend-name" style="display:inline">Interest Component</span>
+        </div>
+        <div class="legend-amount" id="leg-interest">₹54,13,879 (52%)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAILORED ADVISORY -->
+<section id="savings">
+  <div class="sec-header reveal">
+    <span class="eyebrow">Tailored Financial Advisory</span>
+    <h2>Optimize Interest &amp; Term Outlays</h2>
+    <p>Discover minor modifications that generate substantial long-term interest reductions.</p>
+  </div>
+  <div class="advisory-grid reveal">
+    <div class="advisory-card active">
+      <div class="advisory-tag">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1L7.5 4.5L11 5L8.5 7.5L9 11L6 9.5L3 11L3.5 7.5L1 5L4.5 4.5L6 1Z" fill="currentColor"/></svg>
+        Accelerated Repayment Model
+      </div>
+      <h3>Increase Monthly Payment by 10%</h3>
+      <p class="advisory-desc">Adding 10% more to your scheduled monthly EMI pays down the principal balance rapidly, saving massive interest compound effects.</p>
+      <div class="advisory-stats">
+        <div class="adv-row">
+          <span class="adv-key">Interest Saved</span>
+          <span class="adv-val gold" id="adv-saved1">₹12,51,992</span>
+        </div>
+        <div class="adv-row">
+          <span class="adv-key">Tenure Reduced</span>
+          <span class="adv-val accent" id="adv-tenure1">4.0 Years (48 Months)</span>
+        </div>
+        <div class="adv-row">
+          <span class="adv-key">Proposed EMI</span>
+          <span class="adv-val" id="adv-emi1">₹47,730 / mo</span>
+        </div>
+      </div>
+    </div>
+    <div class="advisory-card">
+      <div class="advisory-tag">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 6H8M6 4V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Tenure Compression Model
+      </div>
+      <h3>Reduce Term Duration by 2 Years</h3>
+      <p class="advisory-desc">By squeezing your planned term, you minimise the period over which interest accumulates, though your monthly cash commitment rises.</p>
+      <div class="advisory-stats">
+        <div class="adv-row">
+          <span class="adv-key">Interest Saved</span>
+          <span class="adv-val gold" id="adv-saved2">₹6,34,938</span>
+        </div>
+        <div class="adv-row">
+          <span class="adv-key">EMI Increase</span>
+          <span class="adv-val accent" id="adv-emiinc">+₹1,882 / mo</span>
+        </div>
+        <div class="adv-row">
+          <span class="adv-key">Optimised EMI</span>
+          <span class="adv-val" id="adv-emi2">₹45,273 / mo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIDE-BY-SIDE COMPARISON -->
+<section id="comparison">
+  <div class="sec-header reveal">
+    <span class="eyebrow">Refinance &amp; Strategy Comparison</span>
+    <h2>Side-by-Side Comparison Console</h2>
+    <p>Evaluate your standard configuration alongside automated refinance and acceleration programs.</p>
+  </div>
+  <div class="compare-grid reveal">
+    <div class="compare-card">
+      <span class="compare-badge badge-baseline">Baseline</span>
+      <h3>Current Plan</h3>
+      <div class="compare-row"><div class="compare-key">Monthly EMI</div><div class="compare-val" id="cmp-emi1">₹43,391</div></div>
+      <div class="compare-row"><div class="compare-key">Interest Charged</div><div class="compare-val" id="cmp-int1">₹54,13,879</div></div>
+      <div class="compare-row"><div class="compare-key">Total Outlay</div><div class="compare-val" id="cmp-total1">₹1,04,13,879</div></div>
+      <div class="compare-row"><div class="compare-key">Duration</div><div class="compare-val" id="cmp-dur1">20 Years</div></div>
+    </div>
+    <div class="compare-card featured">
+      <span class="compare-badge badge-refin">Refinance Option &nbsp;-0.75% Rate</span>
+      <h3>Refinanced Plan</h3>
+      <div class="compare-row"><div class="compare-key">Monthly EMI</div><div class="compare-val highlight" id="cmp-emi2">₹41,047</div></div>
+      <div class="compare-row"><div class="compare-key">Interest Charged</div><div class="compare-val" id="cmp-int2">₹48,51,383</div></div>
+      <div class="compare-row"><div class="compare-key">Total Outlay</div><div class="compare-val" id="cmp-total2">₹98,51,383</div></div>
+      <div class="compare-save">
+        Refinance Savings: <span class="save-green" id="cmp-save2">Save ₹5,62,496</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <span class="compare-badge badge-accel">Payoff Strategy &nbsp;+10% EMI</span>
+      <h3>Accelerated Plan</h3>
+      <div class="compare-row"><div class="compare-key">Monthly EMI</div><div class="compare-val" id="cmp-emi3">₹47,730</div></div>
+      <div class="compare-row"><div class="compare-key">Interest Charged</div><div class="compare-val" id="cmp-int3">₹41,61,886</div></div>
+      <div class="compare-row"><div class="compare-key">Total Outlay</div><div class="compare-val" id="cmp-total3">₹91,61,886</div></div>
+      <div class="compare-save">
+        Accelerated Savings: <span class="save-gold" id="cmp-save3">Save ₹12,51,992</span><br>
+        <span style="font-size:0.72rem;color:var(--ink-faint)">(4.0 yrs saved)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPAYMENT JOURNEY TIMELINE -->
+<section id="journey">
+  <div class="sec-header reveal">
+    <span class="eyebrow">Amortization Milestones</span>
+    <h2>Repayment Journey Timeline</h2>
+    <p>Hover or select milestones along the timeline track to observe principal payoff velocities.</p>
+  </div>
+  <div class="timeline-card reveal">
+    <div class="timeline-track" id="timeline-track">
+      <div class="t-node active" data-yr="1" onclick="selectTimeline(0)">
+        <div class="t-dot"></div><span class="t-yr">Yr 1</span>
+      </div>
+      <div class="t-node" data-yr="3" onclick="selectTimeline(1)">
+        <div class="t-dot"></div><span class="t-yr">Yr 3</span>
+      </div>
+      <div class="t-node" data-yr="5" onclick="selectTimeline(2)">
+        <div class="t-dot"></div><span class="t-yr">Yr 5</span>
+      </div>
+      <div class="t-node" data-yr="10" onclick="selectTimeline(3)">
+        <div class="t-dot"></div><span class="t-yr">Yr 10</span>
+      </div>
+      <div class="t-node" data-yr="15" onclick="selectTimeline(4)">
+        <div class="t-dot"></div><span class="t-yr">Yr 15</span>
+      </div>
+      <div class="t-node" data-yr="20" onclick="selectTimeline(5)">
+        <div class="t-dot"></div><span class="t-yr">Yr 20</span>
+      </div>
+    </div>
+    <div class="timeline-info">
+      <div class="tinfo-block">
+        <div class="tinfo-key">Repayment Milestone Status</div>
+        <div class="tinfo-val" id="t-title">Year 1 Balance Report</div>
+        <div class="progress-bar"><div class="progress-fill" id="t-progress" style="width:2%"></div></div>
+        <div class="tinfo-sub" id="t-cumPrincipal">Cumulative Principal Paid: ₹99,511</div>
+      </div>
+      <div class="tinfo-block">
+        <div class="tinfo-key">Remaining Principal Balance</div>
+        <div class="tinfo-val gold" id="t-balance">₹49,00,489</div>
+      </div>
+      <div class="tinfo-block">
+        <div class="tinfo-key">Payment Ratio (Paid vs Interest)</div>
+        <div class="tinfo-val gold" id="t-ratio">19% / 81%</div>
+        <div class="tinfo-sub" id="t-cumInterest">Cumulative Interest Paid: ₹4,21,182</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AMORTIZATION TABLE -->
+<section id="amortization">
+  <div class="sec-header reveal">
+    <span class="eyebrow">General Ledger Details</span>
+    <h2>Payment Schedule Amortization</h2>
+    <p>Review the granular, month-by-month repayment ledger. Search by month number and export data sets.</p>
+  </div>
+  <div class="table-controls reveal">
+    <div class="search-wrap">
+      <label>Search Month</label>
+      <input type="number" id="search-month" placeholder="e.g. 12" min="1" oninput="searchMonth()"/>
+    </div>
+    <div class="export-btns">
+      <button class="btn-export btn-csv" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3 6l3.5 3.5L10 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M1.5 11.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Export CSV
+      </button>
+      <button class="btn-export btn-pdf" onclick="exportPDF()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3 6l3.5 3.5L10 6" stroke="white" stroke-width="1.5" stroke-linecap="round"/><path d="M1.5 11.5h10" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Export PDF Report
+      </button>
+    </div>
+  </div>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Opening Balance</th>
+          <th>Interest Paid</th>
+          <th>Principal Paid</th>
+          <th>Closing Balance</th>
+        </tr>
+      </thead>
+      <tbody id="amort-tbody"></tbody>
+    </table>
+    <div class="table-pagination">
+      <button class="pag-btn" id="btn-prev" onclick="prevPage()" disabled>&#8592; Prev</button>
+      <span class="pag-info" id="pag-info">Page 1 of 24</span>
+      <button class="pag-btn" id="btn-next" onclick="nextPage()">Next &#8594;</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">AURELIA</div>
+    <p class="footer-desc">An ultra-luxury executive financial planning application built to model debt, refinance scenarios, and tenure configurations.</p>
+    <div class="footer-meta">
+      Developer: &nbsp;Shashank Krishna Srivastava<br/>
+      Email: &nbsp;<a href="mailto:sshasshankssrivasstava@gmail.com">sshasshankssrivasstava@gmail.com</a>
+    </div>
+  </div>
+  <div class="footer-cta">
+    <div class="footer-cta-label">Credentials Portfolio</div>
+    <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer">Built for Digital Heroes &rarr;</a>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Aurelia Financial Suite. All rights reserved.</span>
+    <span>Design: Premium Wealth Portal Architecture.</span>
+  </div>
+</footer>
+
+<script>
+/* ═══ CORE CALCULATION ENGINE ═══ */
+let P=5000000, R=8.5, T=20;
+
+function calcEMI(p,r,t){
+  const mr=r/(12*100), n=t*12;
+  if(mr===0) return p/n;
+  return p*mr*Math.pow(1+mr,n)/(Math.pow(1+mr,n)-1);
+}
+
+function fmtINR(n){
+  n=Math.round(n);
+  if(n>=10000000) return '₹'+( n/10000000).toFixed(2)+'Cr';
+  return '₹'+n.toLocaleString('en-IN');
+}
+
+function updateAll(){
+  const emi=calcEMI(P,R,T);
+  const total=emi*T*12;
+  const interest=total-P;
+  const principalPct=Math.round(P/total*100);
+  const interestPct=100-principalPct;
+  const circumference=2*Math.PI*70; // ≈439.8
+
+  // Nav results
+  document.getElementById('res-emi').textContent=fmtINR(emi);
+  document.getElementById('res-interest').textContent=fmtINR(interest);
+  document.getElementById('res-total').textContent=fmtINR(total);
+
+  // Labels
+  document.getElementById('lbl-amount').textContent=fmtINR(P);
+  document.getElementById('lbl-rate').textContent=R+'%';
+  document.getElementById('lbl-tenure').textContent=T+' Years';
+
+  // Donut
+  const interestArc=circumference*(interestPct/100);
+  const principalArc=circumference*(principalPct/100);
+  document.getElementById('donut-interest').setAttribute('stroke-dasharray',interestArc+' '+(circumference-interestArc));
+  document.getElementById('donut-principal').setAttribute('stroke-dasharray',principalArc+' '+(circumference-principalArc));
+  document.getElementById('donut-principal').setAttribute('stroke-dashoffset',-(interestArc));
+  document.getElementById('donut-pct').textContent=principalPct+'%';
+  document.getElementById('leg-principal').textContent=fmtINR(P)+' ('+principalPct+'%)';
+  document.getElementById('leg-interest').textContent=fmtINR(interest)+' ('+interestPct+'%)';
+
+  // Advisory
+  const emi10=emi*1.10;
+  // Compute months for 10% extra EMI
+  const mr=R/(12*100);
+  let bal10=P, m10=0;
+  while(bal10>1 && m10<T*12){
+    const intm=bal10*mr;
+    const prin=emi10-intm;
+    bal10-=prin; m10++;
+  }
+  const saved10=total-(emi10*m10);
+  const yrs10red=T-m10/12;
+  document.getElementById('adv-saved1').textContent=fmtINR(saved10);
+  document.getElementById('adv-tenure1').textContent=yrs10red.toFixed(1)+' Years ('+Math.round(yrs10red*12)+' Months)';
+  document.getElementById('adv-emi1').textContent=fmtINR(emi10)+' / mo';
+
+  // Tenure -2 years advisory
+  const emi2yr=calcEMI(P,R,T-2);
+  const total2yr=emi2yr*(T-2)*12;
+  const int2yr=total2yr-P;
+  const saved2yr=interest-int2yr;
+  document.getElementById('adv-saved2').textContent=fmtINR(saved2yr);
+  document.getElementById('adv-emiinc').textContent='+'+fmtINR(emi2yr-emi)+' / mo';
+  document.getElementById('adv-emi2').textContent=fmtINR(emi2yr)+' / mo';
+
+  // Comparison
+  const rRefin=R-0.75;
+  const emiRefin=calcEMI(P,rRefin,T);
+  const totalRefin=emiRefin*T*12;
+  const intRefin=totalRefin-P;
+  const savedRefin=interest-intRefin;
+  document.getElementById('cmp-emi1').textContent=fmtINR(emi);
+  document.getElementById('cmp-int1').textContent=fmtINR(interest);
+  document.getElementById('cmp-total1').textContent=fmtINR(total);
+  document.getElementById('cmp-dur1').textContent=T+' Years';
+  document.getElementById('cmp-emi2').textContent=fmtINR(emiRefin);
+  document.getElementById('cmp-int2').textContent=fmtINR(intRefin);
+  document.getElementById('cmp-total2').textContent=fmtINR(totalRefin);
+  document.getElementById('cmp-save2').textContent='Save '+fmtINR(savedRefin);
+  document.getElementById('cmp-emi3').textContent=fmtINR(emi10);
+  document.getElementById('cmp-int3').textContent=fmtINR(interest-saved10);
+  document.getElementById('cmp-total3').textContent=fmtINR(P+(interest-saved10));
+  document.getElementById('cmp-save3').textContent='Save '+fmtINR(saved10);
+
+  // Timeline
+  updateTimeline(currentTimelineIdx);
+
+  // Amortization table
+  buildAmortTable();
+  renderPage();
+
+  // Slider gradients
+  updateSliderGradient('rng-amount',P,100000,50000000);
+  updateSliderGradient('rng-rate',R,1,24);
+  updateSliderGradient('rng-tenure',T,1,30);
+}
+
+function updateSliderGradient(id,val,min,max){
+  const pct=((val-min)/(max-min)*100).toFixed(1);
+  document.getElementById(id).style.setProperty('--pct',pct+'%');
+}
+
+/* ── Input handlers ── */
+function onAmountInput(){P=parseFloat(document.getElementById('inp-amount').value)||P;document.getElementById('rng-amount').value=P;updateAll();}
+function onAmountRange(){P=parseFloat(document.getElementById('rng-amount').value);document.getElementById('inp-amount').value=P;updateAll();}
+function onRateInput(){R=parseFloat(document.getElementById('inp-rate').value)||R;document.getElementById('rng-rate').value=R;updateAll();}
+function onRateRange(){R=parseFloat(document.getElementById('rng-rate').value);document.getElementById('inp-rate').value=R;updateAll();}
+function onTenureInput(){T=parseFloat(document.getElementById('inp-tenure').value)||T;document.getElementById('rng-tenure').value=T;updateAll();}
+function onTenureRange(){T=parseFloat(document.getElementById('rng-tenure').value);document.getElementById('inp-tenure').value=T;updateAll();}
+
+/* ── Donut hover ── */
+function highlightDonut(part){
+  const pd=document.getElementById('donut-principal');
+  const id=document.getElementById('donut-interest');
+  if(part==='principal'){pd.style.opacity=1;id.style.opacity=0.3;}
+  else{id.style.opacity=1;pd.style.opacity=0.3;}
+}
+function resetDonut(){
+  document.getElementById('donut-principal').style.opacity=1;
+  document.getElementById('donut-interest').style.opacity=1;
+}
+
+/* ── Timeline ── */
+let currentTimelineIdx=0;
+const timelineYrs=[1,3,5,10,15,20];
+
+function selectTimeline(idx){
+  currentTimelineIdx=idx;
+  const nodes=document.querySelectorAll('.t-node');
+  nodes.forEach((n,i)=>n.classList.toggle('active',i===idx));
+  // progress bar
+  const pct=(idx/(timelineYrs.length-1)*100).toFixed(0);
+  document.getElementById('timeline-track').style.setProperty('--progress',pct+'%');
+  updateTimeline(idx);
+}
+
+function updateTimeline(idx){
+  const yr=timelineYrs[idx];
+  const mr=R/(12*100);
+  const emi=calcEMI(P,R,T);
+  let bal=P, cumP=0, cumI=0;
+  const months=Math.min(yr*12,T*12);
+  for(let m=0;m<months;m++){
+    const intm=bal*mr;
+    const prin=Math.min(emi-intm,bal);
+    bal=Math.max(bal-prin,0);
+    cumP+=prin; cumI+=intm;
+  }
+  const totalPaid=cumP+cumI;
+  const paidPct=totalPaid>0?Math.round(cumP/totalPaid*100):0;
+  const intPct=100-paidPct;
+  document.getElementById('t-title').textContent='Year '+yr+' Balance Report';
+  document.getElementById('t-balance').textContent=fmtINR(bal);
+  document.getElementById('t-ratio').textContent=paidPct+'% / '+intPct+'%';
+  document.getElementById('t-cumPrincipal').textContent='Cumulative Principal Paid: '+fmtINR(cumP);
+  document.getElementById('t-cumInterest').textContent='Cumulative Interest Paid: '+fmtINR(cumI);
+  const totalLoan=emi*T*12;
+  document.getElementById('t-progress').style.width=Math.min(cumP/P*100,100).toFixed(1)+'%';
+}
+
+/* ── Amortization Table ── */
+let amortData=[];
+let currentPage=1;
+const ROWS_PER_PAGE=10;
+let filteredData=[];
+
+function buildAmortTable(){
+  amortData=[];
+  const mr=R/(12*100);
+  const emi=calcEMI(P,R,T);
+  let bal=P;
+  const months=T*12;
+  for(let m=1;m<=months;m++){
+    const intm=bal*mr;
+    const prin=Math.min(emi-intm,bal);
+    const closing=Math.max(bal-prin,0);
+    amortData.push({month:m,opening:bal,interest:intm,principal:prin,closing});
+    bal=closing;
+    if(bal<1) break;
+  }
+  filteredData=[...amortData];
+  currentPage=1;
+}
+
+function renderPage(){
+  const start=(currentPage-1)*ROWS_PER_PAGE;
+  const rows=filteredData.slice(start,start+ROWS_PER_PAGE);
+  const tbody=document.getElementById('amort-tbody');
+  tbody.innerHTML=rows.map(r=>`
+    <tr>
+      <td>M ${r.month}</td>
+      <td>${fmtINR(r.opening)}</td>
+      <td class="interest">${fmtINR(r.interest)}</td>
+      <td>${fmtINR(r.principal)}</td>
+      <td>${fmtINR(r.closing)}</td>
+    </tr>`).join('');
+  const totalPages=Math.ceil(filteredData.length/ROWS_PER_PAGE);
+  document.getElementById('pag-info').textContent='Page '+currentPage+' of '+totalPages;
+  document.getElementById('btn-prev').disabled=currentPage===1;
+  document.getElementById('btn-next').disabled=currentPage>=totalPages;
+}
+
+function prevPage(){if(currentPage>1){currentPage--;renderPage();}}
+function nextPage(){if(currentPage*ROWS_PER_PAGE<filteredData.length){currentPage++;renderPage();}}
+
+function searchMonth(){
+  const v=parseInt(document.getElementById('search-month').value);
+  if(!v||isNaN(v)){filteredData=[...amortData];}
+  else{filteredData=amortData.filter(r=>r.month===v);}
+  currentPage=1;renderPage();
+}
+
+/* ── Export ── */
+function exportCSV(){
+  const header='Month,Opening Balance,Interest Paid,Principal Paid,Closing Balance\n';
+  const rows=amortData.map(r=>`M${r.month},${Math.round(r.opening)},${Math.round(r.interest)},${Math.round(r.principal)},${Math.round(r.closing)}`).join('\n');
+  const blob=new Blob([header+rows],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='aurelia_amortization.csv';a.click();
+}
+
+function exportPDF(){
+  const win=window.open('','_blank');
+  win.document.write('<html><head><title>Aurelia — Amortization Schedule</title><style>body{font-family:sans-serif;font-size:12px;padding:20px}table{width:100%;border-collapse:collapse}th,td{padding:6px 10px;border:1px solid #ddd;text-align:left}th{background:#f5f0e8;font-size:10px;text-transform:uppercase}h2{color:#b89a5a}</style></head><body>');
+  win.document.write('<h2>Aurelia — Amortization Schedule</h2>');
+  win.document.write('<p>Loan: '+fmtINR(P)+' | Rate: '+R+'% | Tenure: '+T+' Years | EMI: '+fmtINR(calcEMI(P,R,T))+'</p>');
+  win.document.write('<table><thead><tr><th>Month</th><th>Opening Balance</th><th>Interest Paid</th><th>Principal Paid</th><th>Closing Balance</th></tr></thead><tbody>');
+  amortData.forEach(r=>{
+    win.document.write('<tr><td>M'+r.month+'</td><td>'+fmtINR(r.opening)+'</td><td>'+fmtINR(r.interest)+'</td><td>'+fmtINR(r.principal)+'</td><td>'+fmtINR(r.closing)+'</td></tr>');
+  });
+  win.document.write('</tbody></table></body></html>');
+  win.document.close();win.print();
+}
+
+/* ── Scroll Reveal ── */
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ── INIT ── */
+updateAll();
+</script>
+</body>
+</html>
